@@ -1,4 +1,5 @@
 """Collect the Bank's quarterly survey table and its dated policy decisions."""
+import argparse
 import calendar
 import json
 import math
@@ -15,9 +16,9 @@ BOC = "https://www.bankofcanada.ca"
 POLICY = BOC + "/core-functions/monetary-policy/key-interest-rate/"
 ARCHIVE = BOC + "/content_type/publications/market-participants-survey/"
 QUARTERS = ["first", "second", "third", "fourth"]
-RELEASE = re.compile(re.escape(BOC) + r'/\d{4}/\d{2}/market-participants-survey-(first|second|third|fourth)-quarter-of-(\d{4})/')
-FIRST_EDITION = (2025, 1)
-FIRST_TARGET = "2025-06"
+RELEASE = re.compile(re.escape(BOC) + r'/\d{4}/\d{2}/markets?-participants-survey-(first|second|third|fourth)-quarter-of-(\d{4})/')
+FIRST_EDITION = (2022, 4)
+FIRST_TARGET = "2023-03"
 
 
 def fetch(url):
@@ -83,15 +84,21 @@ def survey(html, url, edition):
         label = row[0]
         if re.fullmatch(r"20\d\d", label):
             year = int(label)
-        if year and label in list(calendar.month_name)[1:]:
+        if label in list(calendar.month_name)[1:]:
+            if year is None:
+                raise ValueError(f"Month before year in {url}")
             target = f"{year}-{list(calendar.month_name).index(label):02d}"
-            if target < FIRST_TARGET:
-                continue
+            if forecasts and target <= max(forecasts):
+                raise ValueError(f"Out-of-order monthly forecasts in {url}")
             low, median, high = map(float, row[1:4])
             respondents = int(row[4])
             if target in forecasts or not all(math.isfinite(n) for n in (low, median, high)) or not low <= median <= high or respondents < 1:
                 raise ValueError(f"Invalid forecast for {target} in {url}")
             forecasts[target] = dict(low=low, median=median, high=high, respondents=respondents)
+        # Early tables place a spanning year heading after the December cells,
+        # before a new tr. HTMLParser keeps it at the end of the previous row.
+        if len(row) > 5 and re.fullmatch(r"20\d\d", row[-1]):
+            year = int(row[-1])
     if not forecasts:
         raise ValueError(f"No monthly forecasts in {url}")
     return dict(edition=edition, published=page.published, url=url, forecasts=forecasts)
@@ -121,6 +128,8 @@ def assemble(editions, actuals, today):
     receipts = []
     for item in sorted(editions, key=lambda x: x["published"]):
         for target, forecast in item["forecasts"].items():
+            if target < FIRST_TARGET:
+                continue
             matches = by_month.get(target, [])
             if len(matches) > 1:
                 raise ValueError(f"Multiple decisions require reconciliation for {target}")
@@ -136,10 +145,33 @@ def assemble(editions, actuals, today):
     return receipts
 
 
-def collect():
+def announcement(day):
+    return f"{BOC}/{day[:4]}/{day[5:7]}/fad-press-release-{day}/"
+
+
+def release_rate(html, day):
+    page = TableParser()
+    page.feed(html)
+    text = " ".join(unescape(re.sub("<[^>]+>", " ", html)).split())
+    rate = re.search(r"target for the overnight rate (?:by [0-9]+ basis points )?"
+                     r"(?:to|at) (\d+(?:\.\d+)?)([¼½¾]?)\s*%", text, re.I)
+    if page.published != day or not rate:
+        raise ValueError(f"Verify the dated announcement for {day}")
+    return float(rate[1]) + {"": 0, "¼": .25, "½": .5, "¾": .75}[rate[2]]
+
+
+def collect(verify=False):
     today = datetime.now(timezone.utc).date().isoformat()
     old = json.loads(SNAPSHOT.read_text()) if SNAPSHOT.exists() else {}
-    actuals = decisions(fetch(POLICY), old.get("decisions", {}))
+    # Keep the verified announcement history when the rolling table drops dates.
+    saved = json.loads((ROOT / "scripts/announcements.json").read_text())
+    saved.update(old.get("decisions", {}))
+    actuals = decisions(fetch(POLICY), saved)
+    links = {day: announcement(day) for day in actuals}
+    for day, url in links.items():
+        if verify or day not in saved:
+            if release_rate(fetch(url), day) != actuals[day]:
+                raise ValueError(f"Announcement disagrees with target table for {day}")
     url = ARCHIVE
     editions = {}
     while url:
@@ -162,7 +194,7 @@ def collect():
     scored = {(r["edition"], r["target"]) for r in receipts if r["actual"] is not None}
     if not scored or not old_scored.issubset(scored):
         raise ValueError("Missing historical forecasts")
-    result = dict(retrieved=today, source=POLICY, decisions=actuals, receipts=receipts)
+    result = dict(retrieved=today, source=POLICY, decisions=actuals, announcements=links, receipts=receipts)
     temp = SNAPSHOT.with_suffix(".tmp")
     temp.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
     temp.replace(SNAPSHOT)

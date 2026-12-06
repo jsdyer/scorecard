@@ -5,17 +5,27 @@
 Compare the interest rate that Canadian market participants expected with the target for the overnight rate the Bank of Canada eventually announced.
 
 <!-- coolcode:guide -->
-Pick a decision month to see the eligible survey medians, respondent counts and middle halves of responses. Switch to the last public forecast per decision to see how often it matched and the average size of a miss. Download either view as CSV.
+Compare the last public forecast with the rate already known when the survey came out. Try 2024, then open December to see how the median moved before the cut. Switch to forecasts published at least 90 days ahead, or open the next pending month.
 <!-- /coolcode:guide -->
 
 ## Coverage and method
 
-- Quarterly Market Participants Survey releases from 2025 Q1 onward. The initial set covers decisions from June 2025, the earliest entry in the Bank’s recent decisions table at collection. Each Thursday a collector re-reads the survey archive and updates the saved decisions. Retrieval is dated in UTC.
+- Quarterly Market Participants Survey releases from 2022 Q4 onward. The first was published on February 6, 2023, after the January decision. March 2023 is the first eligible decision. Each Thursday a collector re-reads the survey archive and updates the saved decisions. Retrieval is dated in UTC.
 - Only individually named months in policy interest rate question 2.1 enter the tool. Rows for calendar quarters and longer horizons have different meanings. Eligible releases must be public strictly before the relevant decision day. A same-month forecast with no verified decision date stays out until eligibility can be established.
 - Each receipt includes the edition and publication date, survey URL, target month, lower quartile, median, upper quartile, respondent count, decision date and announced target. Pending outcomes have null dates and values. Percentage rates use published precision.
-- The actual is the announced target rate from the Bank’s dated decision table, including unchanged decisions. Its date is the announcement date. Changes generally become effective one day later.
+- The actual is the announced target rate, including unchanged decisions. The [decision archive](https://coolcode.ca/scorecard/history/) links each original announcement. Its date is the announcement date. Changes generally become effective one day later.
 - Signed error in basis points is 100 times (median minus actual). The overall view picks the last public edition for each completed decision, so repeated forecasts cannot give one meeting extra weight.
 - The collector validates the source headings and quarterly sequence. An ambiguous decision month or a lost historical result fails the refresh and retains the previous snapshot.
+
+- The [no-change comparison](https://coolcode.ca/scorecard/?view=latest#results) holds the last announced rate strictly before publication through the target date. This gives both guesses the same starting date for a public reader. Respondents themselves answered earlier. We compare absolute gaps, include exact matches as zero, count ties separately and include both endpoints of the middle half.
+- The [first public view](https://coolcode.ca/scorecard/?view=first#results) uses the earliest eligible publication per decision. The [90-day view](https://coolcode.ca/scorecard/?view=90#results) takes the latest publication at least 90 calendar days before each announcement, omitting months that have none. The single-decision view shows every eligible release. The CSV includes the baseline rate, source links and lead time.
+- Example. The last public median for [December 2024](https://coolcode.ca/scorecard/?target=2024-12#results) was 3.75%. The Bank announced 3.25%, a gap of 50 basis points. The rolling score and the next pending shortcut update from the snapshot.
+
+## Expand or customize
+
+`scripts/announcements.json` seeds the older decisions that have left the rolling table. Each entry was checked against its dated Bank release, including January 2023 for the first comparison. Use `python scripts/refresh.py --verify-announcements` to recheck all original releases. Weekly runs check new announcements, retain historical decisions in the snapshot and fail before replacing it if evidence is missing. Review the date and rate parser if the Bank changes its announcement format. Earlier surveys sometimes put the next year heading at the end of the December row. The collector reads that heading explicitly and accepts the Bank’s unusual “markets-participants” URL for 2023 Q3.
+
+To add a comparison horizon, update the view selector in `web/index.html`, the selection rule in `web/model.mjs` and tests. Run the checks below and `python tests/browser_smoke.py` with Chromium installed. Commit source, tests and verified data to main. The build generates the archive and sitemap offline. Only fixed comparison selections enter the link. The CSV is assembled on the device.
 
 ## Sources and reuse
 

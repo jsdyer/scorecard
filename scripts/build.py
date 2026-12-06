@@ -40,6 +40,59 @@ def metadata(root=ROOT):
     return tool
 
 
+def history(stage, reporting):
+    data = json.loads((stage / "data/scorecard.json").read_text())
+    decisions, links = data["decisions"], data["announcements"]
+    latest = {}
+    for row in sorted(data["receipts"], key=lambda r: r["published"]):
+        day = row["decision"]
+        if not day:
+            continue
+        if (day <= row["published"] or decisions[day] != row["actual"] or
+                day[:7] != row["target"] or not row["source"].startswith("https://www.bankofcanada.ca/")):
+            raise ValueError("Invalid decision or survey")
+        latest[day] = row
+    if not latest or any(not url.startswith("https://www.bankofcanada.ca/") for url in links.values()):
+        raise ValueError("Missing history or invalid announcement")
+    body = []
+    for day, row in sorted(latest.items(), reverse=True):
+        known = max(d for d in decisions if d < row["published"])
+        error = round((row["median"] - row["actual"]) * 100)
+        label = f"{error:+d} bp" if error else "Match"
+        body.append(f'<tr><th scope="row"><a href="../?target={day[:7]}#results">{day[:7]}</a></th>'
+                    f'<td><a href="{escape(row["source"])}">{row["published"]}</a></td>'
+                    f'<td>{row["median"]:.2f}%</td>'
+                    f'<td><a href="{links[known]}">{decisions[known]:.2f}%</a></td>'
+                    f'<td><a href="{links[day]}">{day}</a></td><td>{row["actual"]:.2f}%</td><td>{label}</td></tr>')
+    years = ' · '.join(f'<a href="../?view=latest&amp;year={year}#chart">{year}</a>'
+                       for year in sorted({d[:4] for d in latest}))
+    title = "Bank of Canada decisions and the forecasts before them"
+    url = "https://coolcode.ca/scorecard/"
+    html = f"""<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} · Policy Rate Scorecard</title>
+<meta name="description" content="Check each meeting against the latest public survey median and the rate already known at publication. Open the original Bank of Canada releases.">
+<link rel="canonical" href="{url}history/"><link rel="stylesheet" href="../style.css">{reporting['{{VISIT_COUNTER}}']}</head>
+<body data-tool-id="scorecard"><header><nav><a href="../">← Policy Rate Scorecard</a><a href="https://coolcode.ca/">CoolCode.ca</a></nav>
+<h1>Decision archive</h1><p class="lead">{title}</p></header><main>
+<p>Choose a month to follow its earlier forecasts. The dates link to the Bank’s original survey and announcement. For each decision we use the last survey published before that day.</p>
+<p>What if you had simply guessed the rate would stay where it was? The “Already known” column links to the last announcement before the survey came out. Compare it with the survey median and the eventual target.</p>
+<p>A positive error means the survey median was too high. One basis point (bp) is 0.01 percentage point.</p>
+<p><a href="../?view=latest#results">Score all decisions</a> · {years}</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Dated decisions and source links"><table>
+<caption>{len(body)} completed decisions · Bank data checked {data["retrieved"]}</caption>
+<thead><tr><th>Month</th><th>Survey published</th><th>Median</th><th>Already known</th><th>Announcement</th><th>Actual</th><th>Median error</th></tr></thead>
+<tbody>{''.join(body)}</tbody></table></div>
+<p>The first survey was published in February 2023, after the January decision. March 2023 is the first month we can score.</p>
+<p><a href="../data/scorecard.json">All forecasts including pending months (JSON)</a> · <a href="https://www.bankofcanada.ca/terms/">Bank of Canada terms</a></p>
+</main></body></html>"""
+    (stage / "history").mkdir()
+    (stage / "history/index.html").write_text(html, encoding="utf-8")
+    (stage / "sitemap.xml").write_text(
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f'<url><loc>{url}</loc></url><url><loc>{url}history/</loc></url></urlset>\n')
+
+
 def build(root=ROOT):
     tool = metadata(root)
     output = root / "dist"
@@ -74,6 +127,7 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         index.write_text(page, encoding="utf-8")
+        history(stage, reporting)
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

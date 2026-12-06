@@ -1,27 +1,46 @@
 <!doctype html>
 <html lang="en-CA"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{{DESCRIPTION}}"><title>Bank of Canada Interest Rate Forecast Comparison · CoolCode</title>
+<meta name="description" content="{{DESCRIPTION}}"><title>How accurate are Canadian interest rate forecasts? · Policy Rate Scorecard</title>
 <link rel="canonical" href="https://coolcode.ca/scorecard/"><link rel="stylesheet" href="./style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Canadian policy rate forecast scorecard","description":"Published monthly Bank of Canada Market Participants Survey forecast percentiles and respondent counts matched to dated policy rate decisions. Includes eligible forecasts since the first quarter of 2025.","url":"https://coolcode.ca/scorecard/","creator":{"@type":"Organization","name":"CoolCode","url":"https://coolcode.ca/"},"isBasedOn":["https://www.bankofcanada.ca/content_type/publications/market-participants-survey/","https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/"],"spatialCoverage":"Canada","temporalCoverage":"2025-06/..","license":"https://www.bankofcanada.ca/terms/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://coolcode.ca/scorecard/data/scorecard.json"}}</script>
-<script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}</head>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Canadian policy rate forecast scorecard","description":"Monthly overnight target forecasts from the Bank of Canada Market Participants Survey, matched to dated policy decisions.","url":"https://coolcode.ca/scorecard/","creator":{"@type":"Organization","name":"CoolCode","url":"https://coolcode.ca/"},"isBasedOn":["https://www.bankofcanada.ca/content_type/publications/market-participants-survey/","https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/"],"spatialCoverage":"Canada","temporalCoverage":"2023-03/..","license":"https://www.bankofcanada.ca/terms/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://coolcode.ca/scorecard/data/scorecard.json"}}</script>
+<script type="module" src="./app.mjs?v=2"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to scorecard</a>
-<header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="https://coolcode.ca/bankrates/">BankRate Lab ↗</a></nav>
-<h1>{{TITLE}}</h1><p class="lead">{{DESCRIPTION}}</p></header>
+<header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="./history/">Decision archive</a><a href="https://coolcode.ca/bankrates/">BankRate Lab ↗</a></nav>
+<h1>{{TITLE}}</h1><p class="lead">Could you beat the survey by simply guessing that interest rates would stay the same? Compare market forecasts with what the Bank of Canada actually announced.</p>
+<small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></header>
 <main id="main">
-<section class="controls"><div><label for="target">Decision month</label><select id="target" disabled></select></div>
-<div><label for="view">View</label><select id="view"><option value="target">Forecasts for one decision</option><option value="latest">Last public forecast per decision</option></select></div></section>
+<div class="shortcuts"><a href="?view=latest#results">Score all decisions</a><a href="?target=2024-12#results">Follow the 2024 cuts</a><a id="last" hidden>Latest decision</a><a id="next" hidden>Next forecast</a></div>
+<section class="controls" aria-label="Compare forecasts">
+<div><label for="view">What would you like to see?</label><select id="view">
+<option value="latest">Last public forecast for each decision</option>
+<option value="first">First public forecast for each decision</option>
+<option value="90">Last forecast public at least 90 days ahead</option>
+<option value="target">Every forecast for one decision</option></select></div>
+<div id="years"><label for="year">Decision year</label><select id="year"><option value="">All years</option></select></div>
+<div id="meetings"><label for="target">Decision month</label><select id="target" disabled></select></div>
+</section>
 <p id="status" role="status">Loading the Bank of Canada records…</p>
-<section id="results" hidden><h2 id="headline"></h2><p id="reading"></p><div class="tablewrap"><table><caption id="caption"></caption>
-<thead><tr><th scope="col">Decision</th><th scope="col">Survey published</th><th scope="col">Respondents</th><th scope="col">Middle half</th><th scope="col">Median</th><th scope="col">Actual</th><th scope="col">Error</th></tr></thead><tbody id="rows"></tbody></table></div>
-<button id="download">Download this view (.csv)</button></section>
-<details><summary>How to read the scorecard</summary>
-<p>Each survey asks market participants for the policy interest rate they expect in specific months. The median is the middle response. The middle half spans the 25th to 75th percentiles. Each row has its own respondent count.</p>
-<p>Error is the survey median minus the announced overnight target. A positive error means the forecast was higher. One basis point (bp) is 0.01 percentage point. A forecast qualifies only if the Bank had published it before the decision day. A survey with a future quarter as its horizon is outside the monthly comparison.</p>
-<p>The last-public-forecast view counts each completed decision once. Hit rate counts exact matches at the Bank’s published precision. Mean absolute error averages the size of the misses and includes exact matches as zero.</p>
-<p>Quarterly surveys can change before results become public. These figures describe survey respondents’ expectations, while the governing council makes the policy decision. Only forecast months with an unambiguous single decision can be scored.</p>
+<section id="results" hidden><h2 id="headline"></h2><p id="reading"></p><div id="scores"></div>
+<div id="chart">
+<h3 id="chart-title"></h3><p class="legend"><span><i class="forecast"></i>Survey median</span><span><i class="band"></i>Middle half of answers</span><span id="actual-key"><i class="actual"></i>Bank decision</span></p>
+<p id="hint"></p><div id="plot"></div>
+</div>
+<p><a id="share">Link to this view</a> · <a href="#main">Change comparison ↑</a></p>
+<details id="numbers"><summary>Exact figures, respondent counts and original sources</summary>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Forecast records"><table><caption id="caption"></caption>
+<thead><tr><th scope="col">Survey published</th><th scope="col">Days ahead</th><th scope="col">Respondents</th><th scope="col">Middle half</th><th scope="col">Median</th><th scope="col">Rate already known</th><th scope="col">Decision</th><th scope="col">Actual</th><th scope="col">Forecast error</th></tr></thead><tbody id="rows"></tbody></table></div>
 </details>
-<section class="sources"><h2>Data behind the scores</h2><p>Source: Bank of Canada. CoolCode matches <a href="https://www.bankofcanada.ca/content_type/publications/market-participants-survey/">Market Participants Survey</a> question 2.1 to the Bank’s <a href="https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/">announced overnight target</a>. Coverage starts with June 2025 decisions. A weekly refresh preserves older decisions as they leave the Bank’s recent table.</p>
+<button id="download">Download this view (.csv)</button></section>
+<details><summary>How does the comparison work?</summary>
+<p>The Bank asks market participants what overnight target they expect for specific months. The median is the middle answer. The band spans the 25th to 75th percentiles. It can shrink to a point when many people agree. A wider band means more disagreement. It gives no probability that the Bank will choose a particular rate.</p>
+<p>Only surveys published before the decision day qualify. Days ahead runs from publication to the announcement. Respondents submitted their answers earlier. The answers reflect their expectations and are independent of the Bank’s decision.</p>
+<p>The no-change guess uses the last rate the Bank had announced before the survey became public. It stays fixed even if there are more decisions before the target month. Both guesses use the same meetings. Each completed decision counts once. Pending decisions never enter the score.</p>
+<p>An exact match uses the published precision. The average gap counts matches as zero and treats misses in either direction equally. One basis point is 0.01 percentage point. For example, expecting 3.75% when the Bank announces 3.25% gives an error of +50 basis points.</p>
+<p>The 90-day view skips decisions without a qualifying earlier survey. Compare its sample size before drawing conclusions. Changing years can also change the chart scale.</p>
+</details>
+<section class="sources"><h2>Check the records</h2><p>Start with the <a href="./history/">decision archive and original announcements</a>. Coverage starts in March 2023. The first public survey came out after the January decision. We use only individually named months in question 2.1 of the <a href="https://www.bankofcanada.ca/content_type/publications/market-participants-survey/">Market Participants Survey</a>.</p>
+<p>The <a href="https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/">Bank of Canada</a> supplies the data. CoolCode checks weekly and calculates these comparisons independently. The overnight target differs from the rate on an individual loan or mortgage. Choices stay in the page address.</p>
 <p><a href="./data/scorecard.json" download>Complete dataset (.json)</a> · <a href="https://www.bankofcanada.ca/terms/">Source terms</a></p></section>
-<noscript>Enable JavaScript to compare forecasts, or download the complete dataset above.</noscript>
-</main><footer><a href="{{SOURCE_URL}}">Source &amp; methods</a> {{ISSUE_LINK}}</footer></body></html>
+<noscript>Open the decision archive above to read every completed result without JavaScript.</noscript>
+</main><footer><a href="{{SOURCE_URL}}">Source and methods</a> {{ISSUE_LINK}}</footer></body></html>

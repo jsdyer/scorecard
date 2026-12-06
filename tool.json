@@ -1,13 +1,18 @@
 {
   "id": "scorecard",
   "title": "Policy Rate Scorecard",
-  "description": "Compare market participants’ published rate forecasts with the Bank of Canada’s next decisions.",
+  "description": "Did market participants predict the Bank of Canada’s next rate? Compare their forecasts with each decision since March 2023 and a simple guess that the rate would stay put.",
   "category": "money",
   "tags": [
     "monetary policy",
     "forecasts",
     "interest rates",
-    "Bank of Canada"
+    "Bank of Canada",
+    "overnight target",
+    "rate cuts",
+    "forecast accuracy",
+    "Market Participants Survey",
+    "basis points"
   ],
   "icon": "percent",
   "url": "/scorecard/",
@@ -16,7 +21,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Quarterly Bank of Canada survey medians are matched to dated policy decisions and checked weekly.",
+    "detail": "Bank of Canada survey medians and middle ranges are matched to original announcements. A weekly check updates the comparison as decisions arrive.",
     "cadence": "Weekly",
     "probes": [
       {
