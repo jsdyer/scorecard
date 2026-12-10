@@ -1,5 +1,5 @@
 {
-  "retrieved": "2026-12-06",
+  "retrieved": "2026-12-10",
   "source": "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/",
   "decisions": {
     "2023-01-25": 4.5,
@@ -32,7 +32,8 @@
     "2026-06-10": 2.25,
     "2026-07-15": 2.25,
     "2026-09-02": 2.25,
-    "2026-10-28": 2.5
+    "2026-10-28": 2.5,
+    "2026-12-09": 2.75
   },
   "announcements": {
     "2023-01-25": "https://www.bankofcanada.ca/2023/01/fad-press-release-2023-01-25/",
@@ -65,7 +66,8 @@
     "2026-06-10": "https://www.bankofcanada.ca/2026/06/fad-press-release-2026-06-10/",
     "2026-07-15": "https://www.bankofcanada.ca/2026/07/fad-press-release-2026-07-15/",
     "2026-09-02": "https://www.bankofcanada.ca/2026/09/fad-press-release-2026-09-02/",
-    "2026-10-28": "https://www.bankofcanada.ca/2026/10/fad-press-release-2026-10-28/"
+    "2026-10-28": "https://www.bankofcanada.ca/2026/10/fad-press-release-2026-10-28/",
+    "2026-12-09": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"
   },
   "receipts": [
     {
@@ -1153,8 +1155,8 @@
       "published": "2026-02-09",
       "source": "https://www.bankofcanada.ca/2026/02/market-participants-survey-fourth-quarter-of-2025/",
       "target": "2026-12",
-      "decision": null,
-      "actual": null,
+      "decision": "2026-12-09",
+      "actual": 2.75,
       "low": 2.25,
       "median": 2.25,
       "high": 2.25,
@@ -1213,8 +1215,8 @@
       "published": "2026-05-11",
       "source": "https://www.bankofcanada.ca/2026/05/market-participants-survey-first-quarter-of-2026/",
       "target": "2026-12",
-      "decision": null,
-      "actual": null,
+      "decision": "2026-12-09",
+      "actual": 2.75,
       "low": 2.25,
       "median": 2.25,
       "high": 2.25,
@@ -1273,8 +1275,8 @@
       "published": "2026-07-27",
       "source": "https://www.bankofcanada.ca/2026/07/market-participants-survey-second-quarter-of-2026/",
       "target": "2026-12",
-      "decision": null,
-      "actual": null,
+      "decision": "2026-12-09",
+      "actual": 2.75,
       "low": 2.25,
       "median": 2.25,
       "high": 2.25,
@@ -1333,8 +1335,8 @@
       "published": "2026-11-09",
       "source": "https://www.bankofcanada.ca/2026/11/market-participants-survey-third-quarter-of-2026/",
       "target": "2026-12",
-      "decision": null,
-      "actual": null,
+      "decision": "2026-12-09",
+      "actual": 2.75,
       "low": 2.25,
       "median": 2.5,
       "high": 2.5,
