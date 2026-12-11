@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - name: Record the revision used for this build
         run: echo "Built from $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v6
