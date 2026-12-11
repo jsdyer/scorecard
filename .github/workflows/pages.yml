@@ -15,7 +15,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          # A dispatch immediately after the collector pushes can name the
+          # previous commit. Resolve main at checkout for those publishes.
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 'refs/heads/main' || github.sha }}
           persist-credentials: false
+      - name: Record the revision used for this build
+        run: echo "Built from $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'

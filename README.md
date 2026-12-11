@@ -37,6 +37,8 @@ Use Python 3.12 and a recent Node version. Run `python scripts/refresh.py` to up
 
 GitHub Actions runs the source refresh weekly with a manual trigger, commits a verified snapshot and triggers the Pages workflow. The Pages workflow validates a build offline and exercises navigation and export in Chromium before deployment.
 
+To republish a saved decision, run **Browser tool · Check and publish** on `main`. This reads the current branch at checkout, since a dispatch immediately after a refresh can still refer to the previous commit. The build summary records the revision checked out. Verify the newest row in the decision archive against the saved snapshot. Republishing makes no Bank data request.
+
 <!-- schedule-reliability -->
 ## Schedule reliability
 
