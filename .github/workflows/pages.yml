@@ -13,7 +13,7 @@ jobs:
     outputs:
       publish: ${{ steps.identity.outputs.publish }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # A dispatch immediately after the collector pushes can name the
           # previous commit. Resolve main at checkout for those publishes.
