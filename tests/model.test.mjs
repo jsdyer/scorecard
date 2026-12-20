@@ -39,3 +39,15 @@ test("chart keeps a usable scale for agreement and pending outcomes",()=>{
  const b=scale([{low:3.5,high:4,actual:3.25}]);
  assert.ok(b.position(3.25)>=0);assert.ok(b.position(4)<=100);
 });
+
+import {byGap} from "../web/model.mjs";
+test("gap sorting treats high and low misses equally and preserves the original rows",()=>{
+  const rows = [
+    {target:"2024-02", median:2.5, actual:2.5},
+    {target:"2024-03", median:2, actual:2.5},
+    {target:"2024-06", median:3, actual:2.5},
+    {target:"2024-01", median:2, actual:3},
+  ];
+  assert.deepEqual(byGap(rows),[rows[3],rows[2],rows[1],rows[0]]);
+  assert.equal(rows[0].target,"2024-02");
+});

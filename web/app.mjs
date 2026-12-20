@@ -1,11 +1,12 @@
-import {months,selected,errorBp,csv,withBaseline,history as byDecision,compare,scale} from "./model.mjs?v=2";
+import {months,selected,errorBp,csv,withBaseline,history as byDecision,compare,scale,byGap} from "./model.mjs?v=edition";
+import {timeline} from "./timeline.mjs";
 
 const el=id=>document.getElementById(id);
 const date=value=>new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z"));
 const month=value=>new Intl.DateTimeFormat("en-CA",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(value+"-01T00:00:00Z"));
 const rate=value=>value.toFixed(2)+"%";
 const signed=value=>(value>0?"+":"")+value+" bp";
-let records=[],visible=[];
+let records=[],visible=[],focusDecision;
 
 function node(tag,text="",cls=""){
   const item=document.createElement(tag);
@@ -26,7 +27,13 @@ function stat(name,value,note){
 function score(){
   const {survey:s,baseline:b,closer,equal,worse,inside}=compare(visible);
   el("headline").textContent=s.hits+" of "+s.total+" survey medians matched the decision";
-  el("reading").textContent="For each survey, imagine keeping the last rate announced before publication. The survey came closer in "+closer+" cases. The simple guess won in "+worse+" and they tied in "+equal+". One basis point (bp) is 0.01 percentage point.";
+  const tally = node("span","","tally");
+  for (const [label,n] of [["Survey closer",closer],["Tied",equal],["No change closer",worse]]) {
+    const side=node("span",label+" ");
+    side.append(node("b",n));
+    tally.append(side);
+  }
+  el("reading").replaceChildren(tally,node("span","No change means keeping the last announced rate known when the survey came out. One basis point (bp) is 0.01 percentage point."));
   el("scores").append(
     stat("Survey median",s.mae.toFixed(1)+" bp","Average gap · "+s.hits+" exact matches"),
     stat("No change",b.mae.toFixed(1)+" bp","Average gap · "+b.hits+" exact matches"),
@@ -103,8 +110,16 @@ function draw(){
   el("target").disabled=!single;el("year").disabled=single;
   el("meetings").hidden=!single;el("years").hidden=single;
   visible=single?selected(records,target,"target"):byDecision(records,view,year);
+  el("selection").textContent=single ? "All eligible surveys" :
+    (year || "All years")+" / "+el("view").selectedOptions[0].textContent;
+  el("ranking").hidden=single;
+  if(single)focusDecision(target);
   const params=new URLSearchParams(single?{target}:{view});
   if(!single&&year)params.set("year",year);
+  if(!single && el("largest").checked){
+    params.set("sort","gap");
+    visible=byGap(visible);
+  }
   el("share").href="?"+params+"#results";
   el("scores").replaceChildren();
   for(const id of ["scores","chart","numbers","download"])el(id).hidden=!visible.length;
@@ -121,6 +136,7 @@ function restore(){
   const params=new URLSearchParams(location.search);
   const set=(id,value)=>{if([...el(id).options].some(o=>o.value===value))el(id).value=value;};
   el("view").value="latest";el("year").value="";el("target").value=byDecision(records)[0].target;
+  el("largest").checked=params.get("sort")==="gap";
   set("target",params.get("target"));set("year",params.get("year"));
   set("view",params.get("target")?"target":params.get("view"));
   draw();
@@ -143,10 +159,12 @@ async function start(){
       el(id).textContent+=" · "+month(target);el(id).hidden=false;
     }
     el("status").textContent="Checked "+date(data.retrieved)+" · "+new Set(records.map(r=>r.edition)).size+" surveys · "+records.length+" eligible forecasts · "+completed.length+" completed decisions";
+    focusDecision=timeline(completed,month,rate);
+    focusDecision(completed[0].target);
     restore();el("results").hidden=false;
     if(["#results","#chart","#numbers"].includes(location.hash))el(location.hash.slice(1)).scrollIntoView();
     window.addEventListener("popstate",restore);
-    for(const id of ["view","year","target"])el(id).addEventListener("change",()=>{
+    for(const id of ["view","year","target","largest"])el(id).addEventListener("change",()=>{
       draw();window.history.replaceState(null,"",el("share").href.split("#")[0]);
     });
     el("download").addEventListener("click",()=>{

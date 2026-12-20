@@ -4,35 +4,69 @@
 <meta name="description" content="{{DESCRIPTION}}"><title>How accurate are Canadian interest rate forecasts? · Policy Rate Scorecard</title>
 <link rel="canonical" href="https://coolcode.ca/scorecard/"><link rel="stylesheet" href="./style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Canadian policy rate forecast scorecard","description":"Monthly overnight target forecasts from the Bank of Canada Market Participants Survey, matched to dated policy decisions.","url":"https://coolcode.ca/scorecard/","creator":{"@type":"Organization","name":"CoolCode","url":"https://coolcode.ca/"},"isBasedOn":["https://www.bankofcanada.ca/content_type/publications/market-participants-survey/","https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/"],"spatialCoverage":"Canada","temporalCoverage":"2023-03/..","license":"https://www.bankofcanada.ca/terms/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://coolcode.ca/scorecard/data/scorecard.json"}}</script>
-<script type="module" src="./app.mjs?v=2"></script>{{VISIT_COUNTER}}</head>
+<link rel="stylesheet" href="./edition.css">
+<script type="module" src="./app.mjs?v=edition"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to scorecard</a>
-<header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="./history/">Decision archive</a><a href="https://coolcode.ca/bankrates/">BankRate Lab ↗</a></nav>
-<h1>{{TITLE}}</h1><p class="lead">Could you beat the survey by simply guessing that interest rates would stay the same? Compare market forecasts with what the Bank of Canada actually announced.</p>
-<small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></header>
+<header><nav aria-label="Related tools"><a href="https://coolcode.ca/">← CoolCode</a><a href="./history/">Decision archive</a><a href="https://coolcode.ca/bankrates/">BankRate Lab</a></nav>
+<div class="front">
+  <div class="intro">
+    <div class="section-name">Canada &nbsp; / &nbsp; Monetary policy</div>
+    <h1>{{TITLE}}</h1>
+    <p class="lead">How close were market forecasts to the Bank of Canada’s decisions? See how they compare with simply predicting no change.</p>
+  </div>
+  <section id="timeline" aria-label="Decision history" hidden>
+    <div class="timeline-head">
+      <label for="cursor">Slide by decision</label>
+      <a id="inspect"></a>
+    </div>
+    <div class="timeline-body">
+      <div class="rate-axis" aria-hidden="true"></div>
+      <div class="line-area">
+        <div id="pathway" aria-hidden="true"></div>
+        <input type="range" id="cursor" min="0" step="1" aria-label="Slide through completed decisions">
+      </div>
+    </div>
+    <div class="period" aria-hidden="true"><span id="period-start"></span><span id="period-end"></span></div>
+    <div class="quotes">
+      <span>Bank decision <strong id="bank"></strong></span>
+      <span>Last public median <strong id="median"></strong></span>
+    </div>
+  </section>
+</div>
+</header>
 <main id="main">
 <div class="shortcuts"><a href="?view=latest#results">Score all decisions</a><a href="?target=2024-12#results">Follow the 2024 cuts</a><a id="last" hidden>Latest decision</a><a id="next" hidden>Next forecast</a></div>
 <section class="controls" aria-label="Compare forecasts">
-<div><label for="view">What would you like to see?</label><select id="view">
-<option value="latest">Last public forecast for each decision</option>
-<option value="first">First public forecast for each decision</option>
-<option value="90">Last forecast public at least 90 days ahead</option>
-<option value="target">Every forecast for one decision</option></select></div>
+<div><label for="view">Which forecasts?</label><select id="view">
+<option value="latest">Last public forecast</option>
+<option value="first">First public forecast</option>
+<option value="90">Last forecast 90+ days ahead</option>
+<option value="target">All forecasts for one month</option></select></div>
 <div id="years"><label for="year">Decision year</label><select id="year"><option value="">All years</option></select></div>
 <div id="meetings"><label for="target">Decision month</label><select id="target" disabled></select></div>
 </section>
 <p id="status" role="status">Loading the Bank of Canada records…</p>
-<section id="results" hidden><h2 id="headline"></h2><p id="reading"></p><div id="scores"></div>
+<section id="results" hidden>
+<p id="selection"></p>
+<h2 id="headline" aria-live="polite"></h2>
+<p id="reading"></p>
+<div id="scores"></div>
 <div id="chart">
-<h3 id="chart-title"></h3><p class="legend"><span><i class="forecast"></i>Survey median</span><span><i class="band"></i>Middle half of answers</span><span id="actual-key"><i class="actual"></i>Bank decision</span></p>
+<div class="plot-head">
+  <h3 id="chart-title"></h3>
+  <label id="ranking"><input type="checkbox" id="largest"> Largest gaps first</label>
+</div><p class="legend"><span><i class="forecast"></i>Survey median</span><span><i class="band"></i>Middle half of answers</span><span id="actual-key"><i class="actual"></i>Bank decision</span></p>
 <p id="hint"></p><div id="plot"></div>
 </div>
-<p><a id="share">Link to this view</a> · <a href="#main">Change comparison ↑</a></p>
+<p><a id="share">Link to this view</a> · <a href="#main">Change comparison&nbsp;↑</a></p>
 <details id="numbers"><summary>Exact figures, respondent counts and original sources</summary>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Forecast records"><table><caption id="caption"></caption>
 <thead><tr><th scope="col">Survey published</th><th scope="col">Days ahead</th><th scope="col">Respondents</th><th scope="col">Middle half</th><th scope="col">Median</th><th scope="col">Rate already known</th><th scope="col">Decision</th><th scope="col">Actual</th><th scope="col">Forecast error</th></tr></thead><tbody id="rows"></tbody></table></div>
 </details>
 <button id="download">Download this view (.csv)</button></section>
+<div class="trust" data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></div>
 <details><summary>How does the comparison work?</summary>
+<p>The chart at the top always shows the last public survey median and announced rate for each completed decision. Move the slider, then open the month to see how the forecasts changed. The horizontal steps represent successive meetings. “Largest gaps first” ranks the selected decisions by the absolute error of the survey median, with the newest decision first for ties. This order also applies to the table and download.</p>
 <p>The Bank asks market participants what overnight target they expect for specific months. The median is the middle answer. The band spans the 25th to 75th percentiles. It can shrink to a point when many people agree. A wider band means more disagreement. It gives no probability that the Bank will choose a particular rate.</p>
 <p>Only surveys published before the decision day qualify. Days ahead runs from publication to the announcement. Respondents submitted their answers earlier. The answers reflect their expectations and are independent of the Bank’s decision.</p>
 <p>The no-change guess uses the last rate the Bank had announced before the survey became public. It stays fixed even if there are more decisions before the target month. Both guesses use the same meetings. Each completed decision counts once. Pending decisions never enter the score.</p>

@@ -82,3 +82,9 @@ export function scale(rows) {
   const max=Math.max(min+.5,Math.ceil(Math.max(...values)*2)/2);
   return {min,max,position:v=>100*(v-min)/(max-min)};
 }
+
+// Sort an independent copy so the decision timeline always stays chronological.
+export function byGap(rows) {
+  return [...rows].sort((a,b) => Math.abs(errorBp(b)) - Math.abs(errorBp(a)) ||
+    b.target.localeCompare(a.target));
+}

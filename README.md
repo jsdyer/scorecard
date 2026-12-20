@@ -8,6 +8,8 @@ Compare the interest rate that Canadian market participants expected with the ta
 Compare the last public forecast with the rate already known when the survey came out. Try 2024, then open December to see how the median moved before the cut. Switch to forecasts published at least 90 days ahead, or open the next pending month.
 <!-- /coolcode:guide -->
 
+At the top, slide through completed meetings to compare the latest eligible median with each announced rate. Open the selected month for the survey history. This overview spans all years regardless of the filters below. In a multi-decision view, select **Largest gaps first** to sort the chart, table and CSV by absolute forecast error. The view link keeps this order. Ties show the most recent meeting first.
+
 ## Coverage and method
 
 - Quarterly Market Participants Survey releases from 2022 Q4 onward. The first was published on February 6, 2023, after the January decision. March 2023 is the first eligible decision. Each Thursday a collector re-reads the survey archive and updates the saved decisions. Retrieval is dated in UTC.
